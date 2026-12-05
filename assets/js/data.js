@@ -74,6 +74,12 @@ const ASSIGNMENTS = [
     date: "2026-10-18",
     tags: ["WorkBuddy", "HTML", "CSS"],
   },
+   {
+    id: "log-003",
+    course: "web",
+    title: "KOKO-1",
+    date: "2026-12-5",
+  },
 ];
 
 /* ---------------- 4. 页面小 tips ---------------- */
