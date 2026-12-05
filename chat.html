@@ -128,7 +128,7 @@ let controller = null;
 
 const qs = new URLSearchParams(location.search);
 // 后端地址：换成固定域名后只改下面这一行（页面里也能用 ?api=... 临时覆盖）
-const DEFAULT_API = 'https://staffing-examines-newport-helping.trycloudflare.com';
+const DEFAULT_API = 'https://koko1.dpdns.org';
 const API = ((qs.get('api') || localStorage.getItem('koko_api') || DEFAULT_API)).replace(/\/+$/, '');
 
 // key 的三个来源：地址栏 ?key=  >  服务端注入的 meta  >  localStorage
