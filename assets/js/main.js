@@ -113,25 +113,6 @@
     }
   });
 
-  let activeCourse = "all";
-  let keyword = "";
-
-  /* ---------- 筛选条 ---------- */
-
-  function renderChips() {
-    const chips = [{ key: "all", name: "全部", color: "transparent" }].concat(usedCourses);
-    $("#chips").innerHTML = chips
-      .map(
-        (c) =>
-          '<button class="chip" type="button" data-course="' + esc(c.key) + '" aria-pressed="' +
-          (activeCourse === c.key) + '">' +
-          (c.key === "all" ? "" : '<span class="chip__dot" style="--c:' + esc(c.color) + '"></span>') +
-          esc(c.name) +
-          "</button>"
-      )
-      .join("");
-  }
-
   /* ---------- 时间线 ---------- */
 
   const fileIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5H4.5A1.5 1.5 0 0 0 3 3v10A1.5 1.5 0 0 0 4.5 14.5h7A1.5 1.5 0 0 0 13 13V5.5z"/><path d="M9 1.5V5.5H13"/></svg>';
@@ -170,7 +151,6 @@
         '<h3 class="card__title">' + esc(a.title) + "</h3>" +
         (a.summary ? '<p class="card__sum">' + esc(a.summary) + "</p>" : "") +
         '<div class="card__foot">' +
-          '<ul class="tags">' + a.tags.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>" +
           '<div class="actions">' + actions.join("") + "</div>" +
         "</div>" +
       "</article>"
@@ -178,16 +158,7 @@
   }
 
   function renderTimeline() {
-    const kw = keyword.trim().toLowerCase();
-
-    const list = items.filter((a) => {
-      if (activeCourse !== "all" && a.course !== activeCourse) return false;
-      if (!kw) return true;
-      const hay = [a.title, a.summary, a._course.name, a.tags.join(" ")].join(" ").toLowerCase();
-      return hay.indexOf(kw) !== -1;
-    });
-
-    $("#timeline").innerHTML = list
+    $("#timeline").innerHTML = items
       .map(
         (a, i) =>
           '<div class="entry" style="--i:' + Math.min(i, 8) + '">' +
@@ -198,15 +169,10 @@
       )
       .join("");
 
-    $("#empty").hidden = list.length > 0;
+    $("#empty").hidden = items.length > 0;
 
     // 统计文案
-    const total = items.length;
-    const courseCount = usedCourses.length;
-    $("#count").textContent =
-      list.length === total
-        ? "共 " + total + " 条 · " + courseCount + " 个方向"
-        : "筛选出 " + list.length + " / " + total + " 条";
+    $("#count").textContent = "共 " + items.length + " 条 · " + usedCourses.length + " 个方向";
 
     // 页脚
     $("#footer-note").textContent = "© " + new Date().getFullYear() + " " + SITE.name;
@@ -216,30 +182,9 @@
 
   /* ---------- 事件 ---------- */
 
-  function bindEvents() {
-    $("#chips").addEventListener("click", (e) => {
-      const btn = e.target.closest(".chip");
-      if (!btn) return;
-      activeCourse = btn.dataset.course;
-      renderChips();
-      renderTimeline();
-    });
-
-    let timer = null;
-    $("#search").addEventListener("input", (e) => {
-      const v = e.target.value;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        keyword = v;
-        renderTimeline();
-      }, 120);
-    });
-  }
-
   /* ---------- 启动 ---------- */
+  // 搜索框和标签筛选已经去掉了（记录只有几条，用不上），这里只渲染时间线
 
   renderHeader();
-  renderChips();
   renderTimeline();
-  bindEvents();
 })();
