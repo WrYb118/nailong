@@ -4,8 +4,11 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
+
   --paper: #FAF8F4;
   --surface: #FFFFFF;
+  --surface-2: #FCFAF7;
   --ink: #17181A;
   --ink-soft: #54575D;
   --ink-faint: #8B8F96;
@@ -13,12 +16,71 @@
   --line-soft: #EFEAE1;
   --accent: #2C4A7C;
   --accent-wash: #EDF1F7;
+  --accent-hover: #243D66;
+  --on-accent: #FFFFFF;
+  --topbar-bg: rgba(250, 248, 244, .82);
+  --card-hover-border: #D8D1C5;
   --radius: 6px;
   --shadow: 0 1px 2px rgba(23, 24, 26, .04), 0 10px 28px -20px rgba(23, 24, 26, .45);
   --maxw: 1000px;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "STSong", "SimSun", serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --mono: "SF Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+
+  /* ---------- canvas 绘图用色（mlp.html 的四个面板从这里取） ---------- */
+  --c-pos: #2C4A7C;
+  --c-neg: #B4553A;
+  --c-ink: #17181A;
+  --c-faint: #8B8F96;
+  --c-line: #E4DFD6;
+  --c-base: #FFFFFF;
+  --c-hair: rgba(23, 24, 26, .5);
+  --c-dot-stroke: rgba(255, 255, 255, .85);
+  --c-axis: #C9C3B8;
+  --c-grid: #F4F0E9;
+  --c-heat-base: 255, 253, 250;
+  --c-heat-pos: 143, 169, 204;
+  --c-heat-neg: 207, 154, 130;
+}
+
+/* ==========================================================================
+   夜间模式（墨夜）
+   只覆盖颜色变量，布局、字号、间距全部沿用日间那套。
+   data-theme 由 <head> 里的内联脚本和 assets/js/theme.js 打在 <html> 上。
+   ========================================================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #101216;
+  --surface: #171A1F;
+  --surface-2: #1B1F25;
+  --ink: #E8E5DF;
+  --ink-soft: #A8AEB8;
+  --ink-faint: #7E8590;
+  --line: #2B3038;
+  --line-soft: #23272E;
+  --accent: #8FAEE0;
+  --accent-wash: #1A2231;
+  --accent-hover: #ACC5EC;
+  --on-accent: #0D1015;
+  --topbar-bg: rgba(16, 18, 22, .84);
+  --card-hover-border: #3B424C;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 14px 34px -24px rgba(0, 0, 0, .95);
+
+  --c-pos: #8CB0E4;
+  --c-neg: #D68F6E;
+  --c-ink: #E8E5DF;
+  --c-faint: #8B919B;
+  --c-line: #333941;
+  --c-base: #1B1F25;
+  --c-hair: rgba(232, 229, 223, .45);
+  --c-dot-stroke: rgba(16, 18, 22, .88);
+  --c-axis: #5D646E;
+  --c-grid: #262B33;
+  --c-heat-base: 24, 27, 32;
+  --c-heat-pos: 76, 106, 158;
+  --c-heat-neg: 150, 92, 70;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -63,7 +125,7 @@ img { display: block; max-width: 100%; }
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(250, 248, 244, .82);
+  background: var(--topbar-bg);
   backdrop-filter: saturate(180%) blur(10px);
   -webkit-backdrop-filter: saturate(180%) blur(10px);
   border-bottom: 1px solid var(--line-soft);
@@ -376,7 +438,7 @@ img { display: block; max-width: 100%; }
   transition: border-color .2s ease, box-shadow .25s ease, transform .25s ease;
 }
 .card:hover {
-  border-color: #D8D1C5;
+  border-color: var(--card-hover-border);
   box-shadow: var(--shadow);
   transform: translateY(-1px);
 }
@@ -478,13 +540,13 @@ img { display: block; max-width: 100%; }
   transition: all .18s ease;
   white-space: nowrap;
 }
-.btn:hover { border-color: var(--ink-faint); color: var(--ink); background: #FCFAF7; }
+.btn:hover { border-color: var(--ink-faint); color: var(--ink); background: var(--surface-2); }
 .btn--solid {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
-.btn--solid:hover { background: #243D66; border-color: #243D66; color: #fff; }
+.btn--solid:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
 .btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 
 .no-file {
@@ -540,6 +602,104 @@ img { display: block; max-width: 100%; }
   animation-delay: calc(var(--i, 0) * 45ms);
 }
 
+/* ---------- 顶栏右侧：导航 + 夜间模式按钮 ---------- */
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* 按钮故意做得比导航重：实心底色、胶囊形、带光晕，一眼能看到 */
+.theme-toggle {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: .03em;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: 0 2px 10px -3px rgba(23, 24, 26, .45);
+  transition: transform .18s ease, box-shadow .22s ease, background-color .22s ease,
+              color .22s ease, border-color .22s ease;
+}
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 20px -7px rgba(23, 24, 26, .6), 0 0 0 3px var(--accent-wash);
+}
+.theme-toggle:active { transform: translateY(0) scale(.97); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.theme-toggle__icon {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+}
+.theme-toggle__icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .5s cubic-bezier(.22, .61, .36, 1);
+}
+.theme-toggle .i-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .i-sun { display: block; transform: rotate(90deg); }
+.theme-toggle__text { display: inline-block; }
+
+/* 首次进站轻轻提示两次，之后不再打扰（JS 只在没存过主题偏好时加这个 class） */
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.theme-toggle--hint::after { animation: ttHint 1.5s ease-out 1s 2; }
+@keyframes ttHint {
+  0%   { opacity: .6; transform: scale(1); }
+  70%  { opacity: 0;  transform: scale(1.5); }
+  100% { opacity: 0;  transform: scale(1.5); }
+}
+
+/* ---------- 主题切换：圆形向外扩散 ---------- */
+
+/* 关掉默认的交叉淡入，只留下用 clip-path 画出来的那个圆 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* 老浏览器不支持 View Transitions 时的兜底：一层纯色罩子，同样从按钮往外长 */
+.theme-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  will-change: clip-path;
+}
+
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 760px) {
@@ -559,7 +719,22 @@ img { display: block; max-width: 100%; }
   .search input { width: 100%; }
   .search { flex: 1; min-width: 150px; }
   .toolbar { gap: 12px; }
-  .topnav { gap: 16px; }
+
+  /* 顶栏挤不下时让导航自己横向滚，夜间按钮始终留在最右边 */
+  .topbar__inner { gap: 14px; }
+  .topbar__actions { flex: 1 1 auto; justify-content: flex-end; gap: 10px; }
+  .topnav {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 14px;
+    justify-content: flex-end;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .theme-toggle { height: 34px; padding: 0 12px 0 10px; font-size: 12px; }
 
   /* 课程筛选在窄屏改为横向滑动，避免占掉三行高度 */
   .chips {
@@ -574,6 +749,12 @@ img { display: block; max-width: 100%; }
   .chip { flex: 0 0 auto; white-space: nowrap; }
 }
 
+@media (max-width: 430px) {
+  /* 极窄屏只留图标，把顶部空间还给内容 */
+  .theme-toggle { width: 34px; height: 34px; padding: 0; justify-content: center; }
+  .theme-toggle__text { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
@@ -581,8 +762,8 @@ img { display: block; max-width: 100%; }
 /* ---------- 打印 ---------- */
 
 @media print {
-  .topbar, .toolbar, .hero__meta { display: none; }
-  body { background: #fff; }
+  .topbar, .toolbar, .hero__meta, .theme-toggle { display: none; }
+  body { background: #fff; color: #000; }
   .card { break-inside: avoid; border-color: #ccc; box-shadow: none; }
   .entry { animation: none; }
 }

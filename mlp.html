@@ -5,8 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MLP 参数学习台</title>
 <meta name="description" content="从零实现的多层感知机：前向传播、二元交叉熵、反向传播与参数更新，四个实时可视化面板。">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232C4A7C'/%3E%3Cpath d='M10 9h12v2.4H12.6v3.2H20V17h-7.4v3.4H22V23H10z' fill='%23FAF8F4'/%3E%3C/svg%3E">
+
+<script>
+  /* 首屏定调：内联在这里，早于样式表，避免刷新时闪白底 */
+  (function () {
+    var t;
+    try {
+      t = localStorage.getItem("nailong-theme");
+      if (t !== "dark" && t !== "light") {
+        t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+    } catch (e) {
+      t = "light";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+    document.documentElement.style.colorScheme = t;
+  })();
+</script>
+
 <link rel="stylesheet" href="assets/css/style.css">
 
 <!-- ================= 本页专用样式 =================
@@ -113,7 +131,7 @@
     width: 100%;
     aspect-ratio: 1 / 1;
     border-radius: 4px;
-    background: #fff;
+    background: var(--c-base);
     cursor: crosshair;
   }
   #loss { display: block; width: 100%; height: 108px; }
@@ -221,13 +239,13 @@
     white-space: nowrap;
     transition: all .16s ease;
   }
-  .btn2:hover { border-color: var(--ink-faint); background: #FCFAF7; }
+  .btn2:hover { border-color: var(--ink-faint); background: var(--surface-2); }
   .btn2--primary {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
-  .btn2--primary:hover { background: #243D66; border-color: #243D66; color: #fff; }
+  .btn2--primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
   .btn2--icon { flex: 0 0 40px; }
 
   .lab__hint {
@@ -362,7 +380,7 @@
     padding: 11px 13px;
     overflow-x: auto;
     white-space: nowrap;
-    background: #FCFAF7;
+    background: var(--surface-2);
     border: 1px solid var(--line-soft);
     border-left: 2px solid var(--accent);
     border-radius: 0 4px 4px 0;
@@ -458,11 +476,20 @@
 <header class="topbar">
   <div class="wrap topbar__inner">
     <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>王睿毅</a>
-    <nav class="topnav" aria-label="站内导航">
-      <a href="index.html">记录</a>
-      <a href="mlp.html" aria-current="page">MLP 实验台</a>
-      <a href="https://github.com/WrYb118" target="_blank" rel="noopener">GitHub</a>
-    </nav>
+    <div class="topbar__actions">
+      <nav class="topnav" aria-label="站内导航">
+        <a href="index.html">记录</a>
+        <a href="mlp.html" aria-current="page">MLP 实验台</a>
+        <a href="https://github.com/WrYb118" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到夜间模式" title="切换到夜间模式">
+        <span class="theme-toggle__icon" aria-hidden="true">
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.7A8.6 8.6 0 0 1 9.3 3.6a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.2M12 19.1v2.2M2.7 12h2.2M19.1 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+        </span>
+        <span class="theme-toggle__text">夜间</span>
+      </button>
+    </div>
   </div>
 </header>
 <style>
@@ -785,12 +812,42 @@
 
   /* ---------------- 常量 ---------------- */
 
-  var POS = "#2C4A7C";      // 正权重
-  var NEG = "#B4553A";      // 负权重
-  var INK = "#17181A";
-  var FAINT = "#8B8F96";
-  var LINE = "#E4DFD6";
+  // 画布配色：全部从 style.css 的 --c-* 变量里取。
+  // 切夜间时 theme.js 会派发 nailong:theme，这里 refreshPalette() 再取一次重画，
+  // 所以两套颜色只需要在 CSS 里维护一份，不用在 JS 里抄第二遍。
+  var POS = "#2C4A7C", NEG = "#B4553A", INK = "#17181A", FAINT = "#8B8F96", LINE = "#E4DFD6";
+  var BASE = "#FFFFFF", HAIR = "rgba(23,24,26,.5)", DOT_STROKE = "rgba(255,255,255,.85)";
+  var AXIS = "#C9C3B8", GRID_SOFT = "#F4F0E9";
+  var HEAT_BASE = [255, 253, 250], HEAT_POS = [143, 169, 204], HEAT_NEG = [207, 154, 130];
   var MONO = '"SF Mono", "JetBrains Mono", Consolas, "Courier New", monospace';
+
+  function cssVar(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+    v = v ? v.trim() : "";
+    return v || fallback;
+  }
+
+  function rgbTriple(name, fallback) {
+    var parts = cssVar(name, "").split(",").map(function (s) { return +s.trim(); });
+    var ok = parts.length === 3 && parts.every(function (n) { return !isNaN(n); });
+    return ok ? parts : fallback;
+  }
+
+  function refreshPalette() {
+    POS = cssVar("--c-pos", POS);
+    NEG = cssVar("--c-neg", NEG);
+    INK = cssVar("--c-ink", INK);
+    FAINT = cssVar("--c-faint", FAINT);
+    LINE = cssVar("--c-line", LINE);
+    BASE = cssVar("--c-base", BASE);
+    HAIR = cssVar("--c-hair", HAIR);
+    DOT_STROKE = cssVar("--c-dot-stroke", DOT_STROKE);
+    AXIS = cssVar("--c-axis", AXIS);
+    GRID_SOFT = cssVar("--c-grid", GRID_SOFT);
+    HEAT_BASE = rgbTriple("--c-heat-base", HEAT_BASE);
+    HEAT_POS = rgbTriple("--c-heat-pos", HEAT_POS);
+    HEAT_NEG = rgbTriple("--c-heat-neg", HEAT_NEG);
+  }
 
   var GRID = 72;            // 决策边界热力图的分辨率（越大越细，越慢）
   var HIDDEN_PRESETS = {
@@ -1168,7 +1225,7 @@
 
     // 1) 逐格前向，把概率写进像素
     var px = offImg.data, k = 0;
-    var blueTint = [143, 169, 204], rustTint = [207, 154, 130];
+    var blueTint = HEAT_POS, rustTint = HEAT_NEG;
     for (var gy = 0; gy < GRID; gy++) {
       var y = 1 - (gy + 0.5) * 2 / GRID;
       for (var gx = 0; gx < GRID; gx++) {
@@ -1177,9 +1234,9 @@
         // 分歧色带：0 偏锈红、0.5 接近白、1 偏靛蓝
         var tint = pr >= 0.5 ? blueTint : rustTint;
         var kk = (pr >= 0.5 ? (pr - 0.5) : (0.5 - pr)) * 2 * 0.82;
-        px[k++] = Math.round(255 + (tint[0] - 255) * kk);
-        px[k++] = Math.round(253 + (tint[1] - 253) * kk);
-        px[k++] = Math.round(250 + (tint[2] - 250) * kk);
+        px[k++] = Math.round(HEAT_BASE[0] + (tint[0] - HEAT_BASE[0]) * kk);
+        px[k++] = Math.round(HEAT_BASE[1] + (tint[1] - HEAT_BASE[1]) * kk);
+        px[k++] = Math.round(HEAT_BASE[2] + (tint[2] - HEAT_BASE[2]) * kk);
         px[k++] = 255;
       }
     }
@@ -1197,7 +1254,7 @@
       ctx.arc((p.x + 1) / 2 * w, (1 - p.y) / 2 * h, R, 0, Math.PI * 2);
       ctx.fillStyle = p.t ? POS : NEG;
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.85)";
+      ctx.strokeStyle = DOT_STROKE;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -1213,7 +1270,7 @@
       ctx.beginPath();
       ctx.moveTo(hx - 8, hy); ctx.lineTo(hx - 3, hy);
       ctx.moveTo(hx + 3, hy); ctx.lineTo(hx + 8, hy);
-      ctx.strokeStyle = "rgba(23,24,26,.5)";
+      ctx.strokeStyle = HAIR;
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -1261,14 +1318,14 @@
     ctx.textBaseline = "top";
     if (useLog) {
       ctx.textAlign = "center";
-      ctx.fillStyle = "#C9C3B8";
+      ctx.fillStyle = AXIS;
       [10, 100, 1000, 10000].forEach(function (v) {
         if (v >= N) return;
         var x = fx(v);
         ctx.beginPath();
         ctx.moveTo(x, padT);
         ctx.lineTo(x, padT + ih);
-        ctx.strokeStyle = "#F4F0E9";
+        ctx.strokeStyle = GRID_SOFT;
         ctx.lineWidth = 1;
         ctx.stroke();
         ctx.fillText(String(v), x, padT + ih + 4);
@@ -1357,7 +1414,7 @@
             ctx.beginPath();
             ctx.moveTo(xs[l], ys[l][i]);
             ctx.lineTo(xs[l + 1], ys[l + 1][j]);
-            ctx.strokeStyle = mix("#FFFFFF", color, 0.16 + 0.72 * rel);
+            ctx.strokeStyle = mix(BASE, color, 0.16 + 0.72 * rel);
             ctx.lineWidth = 0.35 + 2.6 * rel;
             ctx.stroke();
           }
@@ -1374,11 +1431,11 @@
           var a = acts[l][i];
           // 激活值映射成「偏离 0 的强度」，正负分别用两种色
           var strength = clamp(Math.abs(a) / (l === L - 1 ? 1 : 1.6), 0, 1);
-          fill = a >= 0 ? mix("#FFFFFF", POS, 0.12 + 0.88 * strength)
-                        : mix("#FFFFFF", NEG, 0.12 + 0.88 * strength);
+          fill = a >= 0 ? mix(BASE, POS, 0.12 + 0.88 * strength)
+                        : mix(BASE, NEG, 0.12 + 0.88 * strength);
           stroke = mix(LINE, a >= 0 ? POS : NEG, 0.35);
         } else {
-          fill = "#FFFFFF";
+          fill = BASE;
           stroke = LINE;
         }
 
@@ -1488,11 +1545,14 @@
         : (cell.bias ? net.b[cell.l][cell.j] : net.W[cell.l][cell.i][cell.j]);
 
       var rel = val / maxPerLayer[cell.l];
-      var col = rel >= 0 ? mix("#FFFFFF", POS, Math.min(1, Math.abs(rel)) * 0.92)
-                         : mix("#FFFFFF", NEG, Math.min(1, Math.abs(rel)) * 0.92);
+      var col = rel >= 0 ? mix(BASE, POS, Math.min(1, Math.abs(rel)) * 0.92)
+                         : mix(BASE, NEG, Math.min(1, Math.abs(rel)) * 0.92);
 
       cell.el.style.backgroundColor = col;
-      cell.el.style.color = Math.abs(rel) > 0.55 ? "#fff" : INK;
+      // 格子底色深浅差别很大（日间从白到深蓝，夜间从近黑到浅蓝），
+      // 用底色亮度决定字色，比按数值大小判断稳得多
+      var lum = (0.2126 * hex2rgb(col)[0] + 0.7152 * hex2rgb(col)[1] + 0.0722 * hex2rgb(col)[2]) / 255;
+      cell.el.style.color = lum > 0.52 ? "#14171C" : "#FFFFFF";
       cell.el.textContent = cell.bias
         ? "b " + val.toFixed(2)
         : (showGrad ? val.toFixed(3) : val.toFixed(2));
@@ -1738,6 +1798,7 @@
   }
 
   function init() {
+    refreshPalette();      // 先按当前主题把画布配色读进来
     setupAll();
     state.data = DATASETS[state.dataKey].build();
     state.lr = LR_DEFAULT[state.opt];
@@ -1745,6 +1806,13 @@
     document.getElementById("speed-val").textContent = state.speed;
     bindAll();
     rebuildNet(true);
+
+    // 顶栏那个按钮换了主题之后，重新取色并把四块图整体重画一遍
+    document.addEventListener("nailong:theme", function () {
+      refreshPalette();
+      drawAll();
+    });
+
     loop();
 
     // 让页面一进来就是「动着的」：否则第一眼看到的是一张几乎全白的空图
@@ -1777,5 +1845,6 @@
 
 })();
 </script>
+<script src="assets/js/theme.js"></script>
 </body>
 </html>
