@@ -62,7 +62,7 @@ const ASSIGNMENTS = [
     id: "log-003",
     course: "web",
     title: "KOKO-1",
-    summary: "基于minimind训练的小语言模型"
+    summary: "基于minimind训练的小语言模型",
     date: "2026-12-5",
   },
   {
