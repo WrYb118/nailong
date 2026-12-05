@@ -17,7 +17,17 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     }[c]));
 
+  // 日期解析：以前是把字符串直接塞给 new Date("2026-12-5T00:00:00")，
+  // Chrome 对这种「月/日没补零」的写法会解析成 Invalid Date，最后兜底成 1970.01.01，
+  // 表现就是「日期怎么改都不对」。现在自己拆年月日，允许 2026-12-5 / 2026.12.5 /
+  // 2026/12/5 / 2026年12月5日，月日不够两位也认。
   const parseDate = (str) => {
+    const m = String(str == null ? "" : str).trim()
+      .match(/^(\d{4})\s*[-./年]\s*(\d{1,2})\s*[-./月]\s*(\d{1,2})/);
+    if (m) {
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (!isNaN(d.getTime())) return d;
+    }
     const d = new Date(String(str) + "T00:00:00");
     return isNaN(d) ? new Date(0) : d;
   };
@@ -126,6 +136,7 @@
 
   const fileIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5H4.5A1.5 1.5 0 0 0 3 3v10A1.5 1.5 0 0 0 4.5 14.5h7A1.5 1.5 0 0 0 13 13V5.5z"/><path d="M9 1.5V5.5H13"/></svg>';
   const codeIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg>';
+  const chatIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.7 3.1h10.6a1 1 0 0 1 1 1v5.7a1 1 0 0 1-1 1H7.3L4.2 13.5v-2.7H2.7a1 1 0 0 1-1-1V4.1a1 1 0 0 1 1-1Z"/><path d="M4.9 6h6.2M4.9 8.2h4"/></svg>';
 
   function cardHTML(a) {
     const actions = [];
@@ -135,9 +146,12 @@
       const external = /^https?:/.test(url);
       const isFile = /\.(pdf|zip|docx?|xlsx?|pptx?|md|txt|csv|png|jpe?g)$/i.test(url);
       const attrs = external ? ' target="_blank" rel="noopener"' : (isFile ? " download" : "");
+      // 图标按 f.icon 选：chat（聊天入口）/ code（源码）/ 默认附件
+      const icon = f.icon === "chat" ? chatIcon : (f.icon === "code" ? codeIcon : fileIcon);
+      const cls = "btn" + (i === 0 ? " btn--solid" : "") + (f.icon === "chat" ? " btn--chat" : "");
       actions.push(
-        '<a class="btn' + (i === 0 ? " btn--solid" : "") + '" href="' + esc(url) + '"' + attrs + ">" +
-        fileIcon + esc(f.label || "附件") + "</a>"
+        '<a class="' + cls + '" href="' + esc(url) + '"' + attrs + ">" +
+        icon + esc(f.label || "附件") + "</a>"
       );
     });
     if (a.repo) {

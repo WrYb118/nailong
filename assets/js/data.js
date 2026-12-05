@@ -64,6 +64,9 @@ const ASSIGNMENTS = [
     title: "KOKO-1",
     summary: "基于minimind训练的小语言模型",
     date: "2026-12-5",
+    tags: ["MiniMind", "64M", "LoRA", "本地推理"],
+    // 卡片右下角的聊天入口（icon 写 chat 就用聊天气泡图标）
+    files: [{ label: "进入聊天", url: "chat.html", icon: "chat" }],
   },
   {
     id: "log-002",
