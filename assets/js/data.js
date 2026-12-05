@@ -58,7 +58,7 @@ const COURSES = {
 */
 
 const ASSIGNMENTS = [
-   {
+  {
     id: "log-003",
     course: "web",
     title: "KOKO-1",
