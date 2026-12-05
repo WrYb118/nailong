@@ -106,13 +106,6 @@
     }))
     .sort((x, y) => y._date - x._date);
 
-  const usedCourses = [];
-  items.forEach((it) => {
-    if (!usedCourses.some((c) => c.key === it.course)) {
-      usedCourses.push({ key: it.course, ...it._course });
-    }
-  });
-
   /* ---------- 时间线 ---------- */
 
   const fileIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5H4.5A1.5 1.5 0 0 0 3 3v10A1.5 1.5 0 0 0 4.5 14.5h7A1.5 1.5 0 0 0 13 13V5.5z"/><path d="M9 1.5V5.5H13"/></svg>';
@@ -144,10 +137,8 @@
 
     return (
       '<article class="card">' +
-        '<div class="card__top">' +
-          '<span class="course" style="--c:' + esc(a._course.color) + '"><i></i>' + esc(a._course.name) + "</span>" +
-          (a.grade ? '<span class="grade">' + esc(a.grade) + "</span>" : "") +
-        "</div>" +
+        // 方向标签（● 前端实验）也去掉了，卡片只在有评分角标时才留顶部这一行
+        (a.grade ? '<div class="card__top"><span class="grade">' + esc(a.grade) + "</span></div>" : "") +
         '<h3 class="card__title">' + esc(a.title) + "</h3>" +
         (a.summary ? '<p class="card__sum">' + esc(a.summary) + "</p>" : "") +
         '<div class="card__foot">' +
@@ -172,7 +163,8 @@
     $("#empty").hidden = items.length > 0;
 
     // 统计文案
-    $("#count").textContent = "共 " + items.length + " 条 · " + usedCourses.length + " 个方向";
+    // 方向筛选/标签都去掉了，"N 个方向" 这个说法也一并简化
+    $("#count").textContent = "共 " + items.length + " 条";
 
     // 页脚
     $("#footer-note").textContent = "© " + new Date().getFullYear() + " " + SITE.name;
