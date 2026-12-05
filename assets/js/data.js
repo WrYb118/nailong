@@ -19,7 +19,7 @@ const SITE = {
   tagline: "人工智能 · 2662404046",
 
   // 自我介绍，两三句即可
-  bio: "这里记录我用 AI agent 做东西的过程：想做什么、卡在哪、最后怎么跑通。",
+  bio: "这里记录我用 AI agent 做东西的过程。",
 
   // 自定义头像地址，留空则自动使用 GitHub 头像；再失败就显示姓名首字
   avatar: "",
@@ -27,7 +27,6 @@ const SITE = {
   // 顶部导航右侧的链接，可自行增删
   links: [
     { label: "GitHub", url: "https://github.com/WrYb118" },
-    { label: "邮箱", url: "mailto:you@example.com" },
   ],
 };
 
@@ -64,16 +63,15 @@ const ASSIGNMENTS = [
     course: "ai",
     title: "从零写一个 MLP，把参数学习的过程画出来",
     date: "2026-11-17",
-    summary: "照着课件 15–16 节，用原生 JS 实现前向传播、二元交叉熵、反向传播和三种优化器，配四块实时可视化：决策边界、损失曲线、网络权重、参数矩阵。",
+    summary: "照着课件 15–16 节，实现实时可视化：决策边界、损失曲线、网络权重、参数矩阵。",
     tags: ["神经网络", "反向传播", "Canvas", "无框架"],
     files: [{ label: "打开实验台", url: "mlp.html" }],
   },
   {
     id: "log-001",
     course: "web",
-    title: "用 WorkBuddy 从零搭了这个站",
+    title: "搭建此网站",
     date: "2026-10-18",
-    summary: "从零搭一个静态站，顺带学了一部分 HTML / CSS / JS，也第一次踩到部署的坑。",
     tags: ["WorkBuddy", "HTML", "CSS"],
   },
 ];
