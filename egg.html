@@ -353,8 +353,11 @@
   var box = document.getElementById("decrypt");
   var bar = document.getElementById("bar");
 
-  var ANSWER = "011";
-  var RESULT = "[result] = ultimation";
+  var ANSWER = "011";              // 解谜答案
+  var RESULT = "ULTIMATION.html";  // 答对后终端给出的"文件名"
+  var FINAL = "RECRUDESCENT";      // 解开谜题后的下一步口令
+  var TARGET = "https://store.steampowered.com/app/2093940/vividstasis/";
+  var solved = false;
 
   function addRow(t, cls) {
     var row = document.createElement("div");
@@ -373,9 +376,21 @@
     addRow("> " + value, "cmd");
     input.value = "";
 
-    if (value.trim() === ANSWER) {
+    var v = value.trim();
+
+    // 第一步：解出谜题（011）→ 终端吐出文件名
+    if (v === ANSWER) {
+      solved = true;
       window.setTimeout(function () { addRow(RESULT, "ok"); }, 160);
+      return;
     }
+
+    // 第二步：只有解出谜题之后，RECRUDESCENT 才会跳转
+    if (solved && v.toUpperCase() === FINAL) {
+      window.setTimeout(function () { window.location.href = TARGET; }, 220);
+      return;
+    }
+    // 其它输入：不输出任何东西
   });
 
   document.addEventListener("click", function (e) {
@@ -425,13 +440,9 @@
   }, { passive: false });
   document.addEventListener("touchend", endDrag);
 
-  // 这个窗口关不掉
+  // 这个窗口关不掉（但允许页面自己跳走，所以不加 beforeunload）
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") e.preventDefault();
-  });
-  window.addEventListener("beforeunload", function (e) {
-    e.preventDefault();
-    e.returnValue = "";
   });
 })();
 </script>
