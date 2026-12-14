@@ -24,18 +24,11 @@
 
   /* ---------- 读 / 写偏好 ---------- */
 
-  function stored() {
-    try {
-      var v = localStorage.getItem(KEY);
-      return v === "dark" || v === "light" ? v : null;
-    } catch (e) {
-      return null;   // 隐私模式下 localStorage 可能直接抛错，忽略即可
-    }
-  }
+  // 站点现在强制日间：不读系统设置，也不记住上次的选择。
+  // 每次打开都从日间开始；右上角的按钮仍然可用（当次会话内能切到夜间看彩蛋）。
+  function stored() { return null; }
 
-  function remember(theme) {
-    try { localStorage.setItem(KEY, theme); } catch (e) {}
-  }
+  function remember(theme) { /* 不落盘：刷新后回到日间 */ }
 
   function currentTheme() {
     return root.getAttribute("data-theme") === "dark" ? "dark" : "light";

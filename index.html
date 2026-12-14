@@ -12,13 +12,9 @@
   /* 首屏定调：这段必须内联、而且要早于样式表，否则刷新时会先闪一下白底。
      逻辑和 assets/js/theme.js 保持一致：存过的偏好 > 系统设置 > 日间。 */
   (function () {
-    var t = "light";   // 默认日间，且不跟随系统深色设置
-    try {
-      var saved = localStorage.getItem("nailong-theme");
-      if (saved === "dark" || saved === "light") t = saved;   // 手动切过就按存下来的
-    } catch (e) { /* 隐私模式下读不到 localStorage，就用日间 */ }
-    document.documentElement.setAttribute("data-theme", t);
-    document.documentElement.style.colorScheme = t;
+    // 强制日间：既不跟随系统，也不记上次的选择；每次打开都是日间
+    document.documentElement.setAttribute("data-theme", "light");
+    document.documentElement.style.colorScheme = "light";
   })();
 </script>
 

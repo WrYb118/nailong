@@ -4,16 +4,286 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title></title>
-<!-- 彩蛋页面（占位）：内容待补。现在整页是空的，只有一片深色背景。 -->
+<title>shrinereport</title>
 <style>
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: #0a0a0b;
+  :root{
+    --bg:#08090a;
+    --fg:#d8dcd9;
+    --dim:#6f7772;
+    --line:#1c2020;
+    --accent:#9fe3b4;
+    --mono:"SF Mono","JetBrains Mono",Consolas,"Cascadia Mono","Courier New",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+
+  *{box-sizing:border-box}
+
+  html,body{
+    margin:0;
+    height:100%;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--mono);
+    font-size:14px;
+    line-height:1.75;
+    overflow:hidden;
+  }
+
+  /* CRT 质感：极淡的扫描线 + 四角暗角，不影响读文字 */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:3;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px),
+      radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+
+  /* ---------- 终端 ---------- */
+  #term{
+    position:relative;
+    z-index:2;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    padding:26px 24px 18px;
+  }
+
+  #log{
+    flex:1;
+    overflow-y:auto;
+    white-space:pre-wrap;
+    word-break:break-word;
+    scrollbar-width:thin;
+    scrollbar-color:#242a28 transparent;
+  }
+  #log::-webkit-scrollbar{width:8px}
+  #log::-webkit-scrollbar-thumb{background:#242a28;border-radius:4px}
+
+  .row{min-height:1.75em}
+  .dim{color:var(--dim)}
+  .ok{color:var(--accent)}
+  .cmd{color:var(--fg)}
+
+  #promptline{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+  }
+  #ps1{color:var(--accent);white-space:nowrap}
+  #cmd{
+    flex:1;
+    min-width:0;
+    background:transparent;
+    border:0;
+    outline:none;
+    color:var(--fg);
+    font:inherit;
+    caret-color:var(--accent);
+    padding:0;
+  }
+
+  /* ---------- 解密窗口（可拖拽、不可关闭） ---------- */
+  #decrypt{
+    position:fixed;
+    left:50%;
+    top:18%;
+    width:min(600px, calc(100vw - 32px));
+    transform:translateX(-50%);
+    z-index:5;
+    background:#0c0e0e;
+    border:1px solid #2a2f2d;
+    box-shadow:0 24px 60px -24px rgba(0,0,0,.9), 0 0 0 1px rgba(159,227,180,.06) inset;
+    opacity:0;
+    animation:pop .45s cubic-bezier(.22,.61,.36,1) .7s forwards;
+  }
+  @keyframes pop{
+    from{opacity:0; transform:translateX(-50%) translateY(10px) scale(.985)}
+    to  {opacity:1; transform:translateX(-50%) translateY(0) scale(1)}
+  }
+
+  #decrypt .bar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 10px;
+    background:#111414;
+    border-bottom:1px solid #2a2f2d;
+    cursor:grab;
+    user-select:none;
+    touch-action:none;
+  }
+  #decrypt .bar:active{cursor:grabbing}
+  #decrypt .dot{
+    width:9px;height:9px;
+    border-radius:50%;
+    background:#2a2f2d;
+    flex:0 0 auto;
+  }
+  #decrypt .title{
+    font-size:12px;
+    letter-spacing:.04em;
+    color:var(--dim);
+  }
+  #decrypt .body{
+    padding:14px 16px 16px;
+    background:#050606;
+  }
+  #decrypt img{
+    display:block;
+    width:100%;
+    height:auto;
+    image-rendering:pixelated;
+    filter:contrast(1.04);
+  }
+  #decrypt .hint{
+    margin:10px 2px 0;
+    font-size:11.5px;
+    line-height:1.7;
+    color:var(--dim);
+  }
+
+  @media (max-width:520px){
+    #term{padding:18px 14px 12px}
+    html,body{font-size:13px}
+    #decrypt{top:12%}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #decrypt{animation-duration:.01ms}
   }
 </style>
 </head>
 <body>
+
+<div id="term">
+  <div id="log">
+    <div class="row dim">SHRINE REPORT — TERMINAL 0.1</div>
+    <div class="row dim">link established.</div>
+    <div class="row dim">input required.</div>
+  </div>
+
+  <form id="promptline" autocomplete="off">
+    <label id="ps1" for="cmd">&gt;</label>
+    <input id="cmd" name="cmd" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="终端输入">
+  </form>
+</div>
+
+<!-- 解密窗口：只有标题栏可以拖，没有关闭按钮，Esc 也不关 -->
+<div id="decrypt" role="dialog" aria-label="解密文件">
+  <div class="bar" id="bar">
+    <span class="dot"></span>
+    <span class="title">shrinereport.xyz/[result]</span>
+  </div>
+  <div class="body">
+    <img src="files/shrine-puzzle.png" alt="解密图案" draggable="false">
+    <p class="hint">窗口可以拖动，但关不掉。</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var log = document.getElementById("log");
+  var form = document.getElementById("promptline");
+  var input = document.getElementById("cmd");
+  var box = document.getElementById("decrypt");
+  var bar = document.getElementById("bar");
+
+  var ANSWER = "011";
+  var RESULT = "[result] = ultimation";
+
+  function addRow(text, cls) {
+    var row = document.createElement("div");
+    row.className = "row" + (cls ? " " + cls : "");
+    row.textContent = text;
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+    return row;
+  }
+
+  // 终端语义：回显输入；答对才有一行输出，答错什么都不返回
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var value = input.value;
+    if (value.trim() === "") return;
+
+    addRow("> " + value, "cmd");
+    input.value = "";
+
+    if (value.trim() === ANSWER) {
+      window.setTimeout(function () { addRow(RESULT, "ok"); }, 160);
+    }
+    // 错误输入：不输出任何东西
+  });
+
+  // 点哪里都能继续输入
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#decrypt")) return;
+    input.focus();
+  });
+  input.focus();
+
+  // ---------- 拖拽（鼠标 + 触摸） ----------
+  var dragging = false, dx = 0, dy = 0;
+
+  function startDrag(x, y) {
+    var r = box.getBoundingClientRect();
+    dragging = true;
+    dx = x - r.left;
+    dy = y - r.top;
+    // 拖起来之后固定成 left/top 定位，避免 transform 干扰
+    box.style.transform = "none";
+    box.style.left = r.left + "px";
+    box.style.top = r.top + "px";
+  }
+
+  function moveDrag(x, y) {
+    if (!dragging) return;
+    var maxX = window.innerWidth - box.offsetWidth;
+    var maxY = window.innerHeight - box.offsetHeight;
+    var nx = Math.min(Math.max(0, x - dx), Math.max(0, maxX));
+    var ny = Math.min(Math.max(0, y - dy), Math.max(0, maxY));
+    box.style.left = nx + "px";
+    box.style.top = ny + "px";
+  }
+
+  function endDrag() { dragging = false; }
+
+  bar.addEventListener("mousedown", function (e) {
+    e.preventDefault();
+    startDrag(e.clientX, e.clientY);
+  });
+  document.addEventListener("mousemove", function (e) { moveDrag(e.clientX, e.clientY); });
+  document.addEventListener("mouseup", endDrag);
+
+  bar.addEventListener("touchstart", function (e) {
+    var t = e.touches[0];
+    startDrag(t.clientX, t.clientY);
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!dragging) return;
+    var t = e.touches[0];
+    moveDrag(t.clientX, t.clientY);
+    e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("touchend", endDrag);
+
+  // 这个窗口关不掉
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") e.preventDefault();
+  });
+  window.addEventListener("beforeunload", function (e) {
+    e.preventDefault();
+    e.returnValue = "";
+  });
+})();
+</script>
 </body>
 </html>
