@@ -20,7 +20,6 @@
 
   var root = document.documentElement;
   var btn = document.getElementById("theme-toggle");
-  var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   var busy = false;
 
   /* ---------- 读 / 写偏好 ---------- */
@@ -37,8 +36,6 @@
   function remember(theme) {
     try { localStorage.setItem(KEY, theme); } catch (e) {}
   }
-
-  function systemTheme() { return media && media.matches ? "dark" : "light"; }
 
   function currentTheme() {
     return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -180,16 +177,8 @@
   /* ---------- 启动 ---------- */
 
   // 内联脚本已经定过调了；这里只把按钮上的文案同步成对应的样子
-  if (!stored()) {
-    // 没有手动选过：跟随系统变化（用户一旦点过按钮就不再跟随）
-    if (media) {
-      var onSystemChange = function () { apply(systemTheme()); };
-      if (media.addEventListener) media.addEventListener("change", onSystemChange);
-      else if (media.addListener) media.addListener(onSystemChange);
-    }
-    // 第一次来，让按钮轻轻“呼吸”两下，告诉人这里有东西可点
-    if (btn && !reducedMotion()) btn.classList.add("theme-toggle--hint");
-  }
+  // 不跟随系统：没手动选过就一直是日间（首次进站让按钮轻轻“呼吸”两下提示可点）
+  if (!stored() && btn && !reducedMotion()) btn.classList.add("theme-toggle--hint");
 
   apply(currentTheme());
 

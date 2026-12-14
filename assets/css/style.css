@@ -495,6 +495,29 @@ img { display: block; max-width: 100%; }
   color: var(--ink-soft);
 }
 
+/* ---------- 夜间模式彩蛋 ---------- */
+/* 同一张卡片里放两套文案：日间显示原句，夜间换成一条指向彩蛋页的线索 */
+
+.card__sum--egg .egg-dark { display: none; }
+
+:root[data-theme="dark"] .card__sum--egg .egg-light { display: none; }
+:root[data-theme="dark"] .card__sum--egg .egg-dark { display: inline; }
+
+.egg-dark {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  letter-spacing: .02em;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color .18s ease, text-shadow .25s ease;
+}
+.egg-dark:hover {
+  color: var(--ink);
+  text-shadow: 0 0 14px var(--accent);
+}
+
 .card__foot {
   display: flex;
   flex-wrap: wrap;

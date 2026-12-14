@@ -112,6 +112,19 @@
   const codeIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg>';
   const chatIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.7 3.1h10.6a1 1 0 0 1 1 1v5.7a1 1 0 0 1-1 1H7.3L4.2 13.5v-2.7H2.7a1 1 0 0 1-1-1V4.1a1 1 0 0 1 1-1Z"/><path d="M4.9 6h6.2M4.9 8.2h4"/></svg>';
 
+  // 摘要：普通记录就是一段文字；带 egg 字段的记录在夜间模式下会变成一条线索
+  function summaryHTML(a) {
+    if (!a.egg) {
+      return a.summary ? '<p class="card__sum">' + esc(a.summary) + "</p>" : "";
+    }
+    return (
+      '<p class="card__sum card__sum--egg">' +
+        '<span class="egg-light">' + esc(a.summary || "") + "</span>" +
+        '<a class="egg-dark" href="' + esc(a.egg.url || "#") + '">' + esc(a.egg.text || "") + "</a>" +
+      "</p>"
+    );
+  }
+
   function cardHTML(a) {
     const actions = [];
     a.files.forEach((f, i) => {
@@ -140,7 +153,7 @@
         // 方向标签（● 前端实验）也去掉了，卡片只在有评分角标时才留顶部这一行
         (a.grade ? '<div class="card__top"><span class="grade">' + esc(a.grade) + "</span></div>" : "") +
         '<h3 class="card__title">' + esc(a.title) + "</h3>" +
-        (a.summary ? '<p class="card__sum">' + esc(a.summary) + "</p>" : "") +
+        summaryHTML(a) +
         '<div class="card__foot">' +
           '<div class="actions">' + actions.join("") + "</div>" +
         "</div>" +

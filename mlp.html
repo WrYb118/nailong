@@ -11,15 +11,11 @@
 <script>
   /* 首屏定调：内联在这里，早于样式表，避免刷新时闪白底 */
   (function () {
-    var t;
+    var t = "light";   // 默认日间，且不跟随系统深色设置
     try {
-      t = localStorage.getItem("nailong-theme");
-      if (t !== "dark" && t !== "light") {
-        t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      }
-    } catch (e) {
-      t = "light";
-    }
+      var saved = localStorage.getItem("nailong-theme");
+      if (saved === "dark" || saved === "light") t = saved;   // 手动切过就按存下来的
+    } catch (e) { /* 隐私模式下读不到 localStorage，就用日间 */ }
     document.documentElement.setAttribute("data-theme", t);
     document.documentElement.style.colorScheme = t;
   })();
