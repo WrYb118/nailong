@@ -71,7 +71,7 @@ const ASSIGNMENTS = [
   {
     id: "log-003",
     course: "web",
-    title: "添加夜间模式",
+    title: "更新：为网站添加夜间模式",
     date: "2026-12-4",
     summary: "黑暗中似乎隐藏着什么",
     tags: ["WorkBuddy", "HTML", "CSS"],
