@@ -13,7 +13,6 @@
     --line:#1c2020;
     --accent:#9fe3b4;
     --mono:"SF Mono","JetBrains Mono",Consolas,"Cascadia Mono","Courier New",monospace;
-    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   }
 
   *{box-sizing:border-box}
@@ -29,7 +28,7 @@
     overflow:hidden;
   }
 
-  /* CRT 质感：极淡的扫描线 + 四角暗角，不影响读文字 */
+  /* CRT 质感：极淡的扫描线 + 四角暗角 */
   body::before{
     content:"";
     position:fixed;
@@ -134,12 +133,14 @@
     padding:14px 16px 16px;
     background:#050606;
   }
-  #decrypt img{
+  /* 图案是 canvas 画出来的像素图：按整数倍放大，保持硬边 */
+  #puzzle{
     display:block;
-    width:100%;
+    width:544px;
+    max-width:100%;
     height:auto;
     image-rendering:pixelated;
-    filter:contrast(1.04);
+    image-rendering:crisp-edges;
   }
   #decrypt .hint{
     margin:10px 2px 0;
@@ -181,7 +182,7 @@
     <span class="title">shrinereport.xyz/[result]</span>
   </div>
   <div class="body">
-    <img src="files/shrine-puzzle.png" alt="解密图案" draggable="false">
+    <canvas id="puzzle" width="544" height="264" aria-label="解密图案：表盘与算式"></canvas>
     <p class="hint">窗口可以拖动，但关不掉。</p>
   </div>
 </div>
@@ -189,6 +190,153 @@
 <script>
 (function () {
   "use strict";
+
+  /* ============================================================
+     像素图案：全部用代码画，不用图片
+     逻辑画布 272×132，按 2 倍画到 544×264 的画布上（每个逻辑像素=2×2）
+     ============================================================ */
+
+  // 5×7 点阵字体
+  var FONT = {
+    "A": ["01110","10001","10001","11111","10001","10001","10001"],
+    "B": ["11110","10001","10001","11110","10001","10001","11110"],
+    "D": ["11110","10001","10001","10001","10001","10001","11110"],
+    "E": ["11111","10000","10000","11110","10000","10000","11111"],
+    "G": ["01110","10001","10000","10111","10001","10001","01110"],
+    "I": ["11111","00100","00100","00100","00100","00100","11111"],
+    "J": ["00111","00010","00010","00010","00010","10010","01100"],
+    "L": ["10000","10000","10000","10000","10000","10000","11111"],
+    "N": ["10001","11001","11001","10101","10101","10011","10001"],
+    "O": ["01110","10001","10001","10001","10001","10001","01110"],
+    "R": ["11110","10001","10001","11110","10100","10010","10001"],
+    "T": ["11111","00100","00100","00100","00100","00100","00100"],
+    "V": ["10001","10001","10001","10001","10001","01010","00100"],
+    "X": ["10001","10001","01010","00100","01010","10001","10001"],
+    "Z": ["11111","00001","00010","00100","01000","10000","11111"],
+    "0": ["01110","10001","10111","10101","11101","10001","01110"],
+    "1": ["00100","01100","00100","00100","00100","00100","01110"],
+    "2": ["01110","10001","00001","00010","00100","01000","11111"],
+    "4": ["00010","00110","01010","10010","11111","00010","00010"],
+    "5": ["11111","10000","11110","00001","00001","10001","01110"],
+    "8": ["01110","10001","10001","01110","10001","10001","01110"],
+    "9": ["01110","10001","10001","01111","00001","00001","01110"],
+    "+": ["00000","00100","00100","11111","00100","00100","00000"],
+    "=": ["00000","00000","11111","00000","11111","00000","00000"],
+    "#": ["01010","01010","11111","01010","11111","01010","01010"],
+    "Δ": ["00100","00100","01010","01010","10001","10001","11111"]
+  };
+
+  var W = 544, H = 264;          // 直接按截图的 544×264 画，坐标就是像素
+  var S = 4;                     // 字体放大倍数：5×7 点阵 → 20×28 像素
+  var GW = 5 * S, GH = 7 * S, ADV = 6 * S;
+
+  var canvas = document.getElementById("puzzle");
+  var ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  function rect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+
+  // 一个字符：把 5×7 点阵按 S 倍画成方块
+  function glyph(ch, x, y, color) {
+    var g = FONT[ch];
+    if (!g) return;
+    ctx.fillStyle = color;
+    for (var row = 0; row < 7; row++) {
+      var line = g[row];
+      for (var col = 0; col < 5; col++) {
+        if (line[col] === "1") ctx.fillRect(x + col * S, y + row * S, S, S);
+      }
+    }
+  }
+
+  function text(str, x, y, color) {
+    for (var i = 0; i < str.length; i++) glyph(str[i], x + i * ADV, y, color);
+  }
+
+  function textWidth(str) { return str.length * ADV - S; }
+
+  function textCentered(str, cx, y, color) {
+    text(str, Math.round(cx - textWidth(str) / 2), y, color);
+  }
+
+  // 实心圆：逐像素判断，边缘保持硬像素
+  function disc(cx, cy, r, color) {
+    ctx.fillStyle = color;
+    for (var y = -r; y <= r; y++) {
+      for (var x = -r; x <= r; x++) {
+        if (x * x + y * y <= r * r) ctx.fillRect(Math.round(cx + x), Math.round(cy + y), 1, 1);
+      }
+    }
+  }
+
+  // 粗线：沿方向逐像素铺 w×w 的方块
+  function thickLine(x0, y0, x1, y1, w, color) {
+    var dx = x1 - x0, dy = y1 - y0;
+    var steps = Math.max(Math.abs(dx), Math.abs(dy));
+    ctx.fillStyle = color;
+    for (var i = 0; i <= steps; i++) {
+      var x = Math.round(x0 + dx * i / steps);
+      var y = Math.round(y0 + dy * i / steps);
+      ctx.fillRect(x - Math.floor(w / 2), y - Math.floor(w / 2), w, w);
+    }
+  }
+
+  /* ---------- 画面（坐标＝截图像素） ---------- */
+
+  rect(0, 0, W, H, "#000");
+
+  // 外白框：截图里有一条 3px 的白边
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1.5, 1.5, W - 3, H - 3);
+
+  // 1) 左边：字母表盘
+  var CX = 120, CY = 134, R = 96, HOLE = 31, RING_R = 74;
+  disc(CX, CY, R, "#fff");
+  disc(CX, CY, HOLE, "#000");
+
+  // 12 个字母，从 12 点顺时针：B E G J L N O R T V X Z
+  var RING = "BEGJLNORTVXZ";
+  for (var k = 0; k < 12; k++) {
+    var ang = k * 30 * Math.PI / 180;
+    var lx = CX + RING_R * Math.sin(ang);
+    var ly = CY - RING_R * Math.cos(ang);
+    glyph(RING[k], Math.round(lx - GW / 2), Math.round(ly - GH / 2), "#000");
+  }
+
+  // 指针：分针朝上，时针指向右下
+  thickLine(CX, CY, CX, CY - HOLE + 2, 3, "#fff");
+  thickLine(CX, CY, CX + 20, CY + 34, 3, "#fff");
+
+  // 2) 右边：三组分数
+  function fraction(num, numX, barX, barW, den, denX) {
+    text(num, numX, 40, "#fff");
+    rect(barX, 72, barW, 3, "#fff");
+    for (var i = 0; i < den.length; i++) {
+      glyph(den[i], denX[i], 80, "#fff");
+    }
+  }
+  fraction("44", 244, 242, 52, "4", [256]);
+  fraction("5", 302, 300, 24, "5", [304]);
+  fraction("2854", 336, 334, 96, "49", [340, 404]);
+
+  // 加号
+  textCentered("+", 330, 114, "#fff");
+
+  // ADΔIAE 分数
+  text("ADΔIAE", 244, 140, "#fff");
+  rect(242, 186, 190, 3, "#fff");
+  textCentered("#", 338, 194, "#fff");
+
+  // 等号：照原图画成两条粗横线（右边那个向上的箭头去掉了）
+  rect(440, 120, 34, 7, "#fff");
+  rect(440, 132, 34, 7, "#fff");
+  /* ============================================================
+     终端交互
+     ============================================================ */
 
   var log = document.getElementById("log");
   var form = document.getElementById("promptline");
@@ -199,13 +347,12 @@
   var ANSWER = "011";
   var RESULT = "[result] = ultimation";
 
-  function addRow(text, cls) {
+  function addRow(t, cls) {
     var row = document.createElement("div");
     row.className = "row" + (cls ? " " + cls : "");
-    row.textContent = text;
+    row.textContent = t;
     log.appendChild(row);
     log.scrollTop = log.scrollHeight;
-    return row;
   }
 
   // 终端语义：回显输入；答对才有一行输出，答错什么都不返回
@@ -220,10 +367,8 @@
     if (value.trim() === ANSWER) {
       window.setTimeout(function () { addRow(RESULT, "ok"); }, 160);
     }
-    // 错误输入：不输出任何东西
   });
 
-  // 点哪里都能继续输入
   document.addEventListener("click", function (e) {
     if (e.target.closest("#decrypt")) return;
     input.focus();
@@ -238,7 +383,6 @@
     dragging = true;
     dx = x - r.left;
     dy = y - r.top;
-    // 拖起来之后固定成 left/top 定位，避免 transform 干扰
     box.style.transform = "none";
     box.style.left = r.left + "px";
     box.style.top = r.top + "px";
@@ -248,10 +392,8 @@
     if (!dragging) return;
     var maxX = window.innerWidth - box.offsetWidth;
     var maxY = window.innerHeight - box.offsetHeight;
-    var nx = Math.min(Math.max(0, x - dx), Math.max(0, maxX));
-    var ny = Math.min(Math.max(0, y - dy), Math.max(0, maxY));
-    box.style.left = nx + "px";
-    box.style.top = ny + "px";
+    box.style.left = Math.min(Math.max(0, x - dx), Math.max(0, maxX)) + "px";
+    box.style.top = Math.min(Math.max(0, y - dy), Math.max(0, maxY)) + "px";
   }
 
   function endDrag() { dragging = false; }
@@ -269,8 +411,7 @@
   }, { passive: true });
   document.addEventListener("touchmove", function (e) {
     if (!dragging) return;
-    var t = e.touches[0];
-    moveDrag(t.clientX, t.clientY);
+    moveDrag(e.touches[0].clientX, e.touches[0].clientY);
     e.preventDefault();
   }, { passive: false });
   document.addEventListener("touchend", endDrag);
