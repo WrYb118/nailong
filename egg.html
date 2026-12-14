@@ -28,7 +28,6 @@
     overflow:hidden;
   }
 
-  /* CRT 质感：极淡的扫描线 + 四角暗角 */
   body::before{
     content:"";
     position:fixed;
@@ -40,7 +39,6 @@
       radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%);
   }
 
-  /* ---------- 终端 ---------- */
   #term{
     position:relative;
     z-index:2;
@@ -87,7 +85,6 @@
     padding:0;
   }
 
-  /* ---------- 解密窗口（可拖拽、不可关闭） ---------- */
   #decrypt{
     position:fixed;
     left:50%;
@@ -133,7 +130,6 @@
     padding:14px 16px 16px;
     background:#050606;
   }
-  /* 图案是 canvas 画出来的像素图：按整数倍放大，保持硬边 */
   #puzzle{
     display:block;
     width:544px;
@@ -175,7 +171,6 @@
   </form>
 </div>
 
-<!-- 解密窗口：只有标题栏可以拖，没有关闭按钮，Esc 也不关 -->
 <div id="decrypt" role="dialog" aria-label="解密文件">
   <div class="bar" id="bar">
     <span class="dot"></span>
@@ -191,12 +186,6 @@
 (function () {
   "use strict";
 
-  /* ============================================================
-     像素图案：全部用代码画，不用图片
-     逻辑画布 272×132，按 2 倍画到 544×264 的画布上（每个逻辑像素=2×2）
-     ============================================================ */
-
-  // 5×7 点阵字体
   var FONT = {
     "A": ["01110","10001","10001","11111","10001","10001","10001"],
     "B": ["11110","10001","10001","11110","10001","10001","11110"],
@@ -226,8 +215,8 @@
     "Δ": ["00100","00100","01010","01010","10001","10001","11111"]
   };
 
-  var W = 544, H = 264;          // 直接按截图的 544×264 画，坐标就是像素
-  var S = 4;                     // 字体放大倍数：5×7 点阵 → 20×28 像素
+  var W = 544, H = 264;
+  var S = 4;
   var GW = 5 * S, GH = 7 * S, ADV = 6 * S;
 
   var canvas = document.getElementById("puzzle");
@@ -239,7 +228,6 @@
     ctx.fillRect(x, y, w, h);
   }
 
-  // 一个字符：把 5×7 点阵按 S 倍画成方块
   function glyph(ch, x, y, color) {
     var g = FONT[ch];
     if (!g) return;
@@ -262,7 +250,6 @@
     text(str, Math.round(cx - textWidth(str) / 2), y, color);
   }
 
-  // 实心圆：逐像素判断，边缘保持硬像素
   function disc(cx, cy, r, color) {
     ctx.fillStyle = color;
     for (var y = -r; y <= r; y++) {
@@ -272,7 +259,6 @@
     }
   }
 
-  // 粗线：沿方向逐像素铺 w×w 的方块
   function thickLine(x0, y0, x1, y1, w, color) {
     var dx = x1 - x0, dy = y1 - y0;
     var steps = Math.max(Math.abs(dx), Math.abs(dy));
@@ -284,21 +270,16 @@
     }
   }
 
-  /* ---------- 画面（坐标＝截图像素） ---------- */
-
   rect(0, 0, W, H, "#000");
 
-  // 外白框：截图里有一条 3px 的白边
   ctx.strokeStyle = "#fff";
   ctx.lineWidth = 3;
   ctx.strokeRect(1.5, 1.5, W - 3, H - 3);
 
-  // 1) 左边：字母表盘
   var CX = 120, CY = 134, R = 96, HOLE = 31, RING_R = 74;
   disc(CX, CY, R, "#fff");
   disc(CX, CY, HOLE, "#000");
 
-  // 12 个字母，从 12 点顺时针：B E G J L N O R T V X Z
   var RING = "BEGJLNORTVXZ";
   for (var k = 0; k < 12; k++) {
     var ang = k * 30 * Math.PI / 180;
@@ -307,11 +288,9 @@
     glyph(RING[k], Math.round(lx - GW / 2), Math.round(ly - GH / 2), "#000");
   }
 
-  // 指针：分针朝上，时针指向右下
   thickLine(CX, CY, CX, CY - HOLE + 2, 3, "#fff");
   thickLine(CX, CY, CX + 20, CY + 34, 3, "#fff");
 
-  // 2) 右边：四组分数 44/4  5/5  28/4  54/9
   function fracBar(x, w) { rect(x, 73, w, 4, "#fff"); }
 
   text("44", 230, 42, "#fff"); fracBar(228, 44); glyph("4", 240, 81, "#fff");
@@ -319,11 +298,9 @@
   text("28", 331, 42, "#fff"); fracBar(331, 43); glyph("4", 342, 81, "#fff");
   text("54", 394, 42, "#fff"); fracBar(394, 43); glyph("9", 406, 81, "#fff");
 
-  // 加号（原图是个 32×31 的粗十字，不是普通字符）
   rect(311, 128, 32, 7, "#fff");
   rect(323, 117, 7, 31, "#fff");
 
-  // ADAIAE（中间那个 I 是一条竖线，不是带上下横的 I）
   text("A", 248, 156, "#fff");
   text("D", 280, 156, "#fff");
   text("A", 311, 156, "#fff");
@@ -331,21 +308,15 @@
   text("A", 358, 156, "#fff");
   text("E", 390, 156, "#fff");
 
-  // 词下横线
   rect(244, 188, 170, 4, "#fff");
 
-  // 井号：照原图画成斜体 —— 两笔向左下 45° 的粗斜线 + 两条横线
   thickLine(328, 195, 312, 222, 4, "#fff");
   thickLine(344, 195, 327, 222, 4, "#fff");
   rect(315, 203, 32, 4, "#fff");
   rect(311, 211, 36, 4, "#fff");
 
-  // 等号：两条粗横线（右边那个向上的箭头已经去掉）
   rect(448, 121, 32, 8, "#fff");
   rect(448, 133, 32, 7, "#fff");
-  /* ============================================================
-     终端交互
-     ============================================================ */
 
   var log = document.getElementById("log");
   var form = document.getElementById("promptline");
@@ -353,9 +324,9 @@
   var box = document.getElementById("decrypt");
   var bar = document.getElementById("bar");
 
-  var ANSWER = "011";              // 解谜答案
-  var RESULT = "ULTIMATION.html";  // 答对后终端给出的"文件名"
-  var FINAL = "RECRUDESCENT";      // 解开谜题后的下一步口令
+  var ANSWER = "011";
+  var RESULT = "[result] = ULTIMATION.html";
+  var FINAL = "RECRUDESCENT";
   var TARGET = "https://store.steampowered.com/app/2093940/vividstasis/";
   var solved = false;
 
@@ -367,7 +338,6 @@
     log.scrollTop = log.scrollHeight;
   }
 
-  // 终端语义：回显输入；答对才有一行输出，答错什么都不返回
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var value = input.value;
@@ -378,19 +348,16 @@
 
     var v = value.trim();
 
-    // 第一步：解出谜题（011）→ 终端吐出文件名
     if (v === ANSWER) {
       solved = true;
       window.setTimeout(function () { addRow(RESULT, "ok"); }, 160);
       return;
     }
 
-    // 第二步：只有解出谜题之后，RECRUDESCENT 才会跳转
     if (solved && v.toUpperCase() === FINAL) {
       window.setTimeout(function () { window.location.href = TARGET; }, 220);
       return;
     }
-    // 其它输入：不输出任何东西
   });
 
   document.addEventListener("click", function (e) {
@@ -399,7 +366,6 @@
   });
   input.focus();
 
-  // ---------- 拖拽（鼠标 + 触摸） ----------
   var dragging = false, dx = 0, dy = 0;
 
   function startDrag(x, y) {
@@ -440,7 +406,6 @@
   }, { passive: false });
   document.addEventListener("touchend", endDrag);
 
-  // 这个窗口关不掉（但允许页面自己跳走，所以不加 beforeunload）
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") e.preventDefault();
   });

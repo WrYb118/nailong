@@ -74,7 +74,6 @@ const ASSIGNMENTS = [
     title: "更新：为网站添加夜间模式",
     date: "2026-12-4",
     summary: "黑暗中似乎隐藏着什么",
-    // 夜间模式下这句话会变成下面的线索（链接到彩蛋页 egg.html）
     egg: { text: "shrinereport.xyz/[result]", url: "egg.html" },
     tags: ["WorkBuddy", "HTML", "CSS"],
   },

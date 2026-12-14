@@ -112,7 +112,6 @@
   const codeIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4"/></svg>';
   const chatIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.7 3.1h10.6a1 1 0 0 1 1 1v5.7a1 1 0 0 1-1 1H7.3L4.2 13.5v-2.7H2.7a1 1 0 0 1-1-1V4.1a1 1 0 0 1 1-1Z"/><path d="M4.9 6h6.2M4.9 8.2h4"/></svg>';
 
-  // 摘要：普通记录就是一段文字；带 egg 字段的记录在夜间模式下会变成一条线索
   function summaryHTML(a) {
     if (!a.egg) {
       return a.summary ? '<p class="card__sum">' + esc(a.summary) + "</p>" : "";

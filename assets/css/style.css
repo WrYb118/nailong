@@ -495,8 +495,6 @@ img { display: block; max-width: 100%; }
   color: var(--ink-soft);
 }
 
-/* ---------- 夜间模式彩蛋 ---------- */
-/* 同一张卡片里放两套文案：日间显示原句，夜间换成一条指向彩蛋页的线索 */
 
 .card__sum--egg .egg-dark { display: none; }
 
