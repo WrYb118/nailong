@@ -59,7 +59,7 @@ const COURSES = {
 
 const ASSIGNMENTS = [
   {
-    id: "log-003",
+    id: "log-004",
     course: "web",
     title: "KOKO-1",
     summary: "基于minimind训练的小语言模型",
@@ -68,6 +68,15 @@ const ASSIGNMENTS = [
     // 卡片右下角的聊天入口（icon 写 chat 就用聊天气泡图标）
     files: [{ label: "进入聊天", url: "chat.html", icon: "chat" }],
   },
+  {
+    id: "log-003",
+    course: "web",
+    title: "添加夜间模式",
+    date: "2026-12-4",
+    summary: "黑暗中似乎隐藏着什么",
+    tags: ["WorkBuddy", "HTML", "CSS"],
+  },
+
   {
     id: "log-002",
     course: "ai",
