@@ -59,6 +59,19 @@ const COURSES = {
 
 const ASSIGNMENTS = [
   {
+    id: "log-005",
+    course: "ai",
+    title: "汉化工坊 · AI 字幕自动化",
+    date: "2026-12-29",
+    summary: "外文视频变中文字幕：OCR / Whisper 识别 → LLM 翻译审校 → 按说话节奏对轴 → 导出 SRT / VTT / ASS。",
+    tags: ["FastAPI", "Whisper", "OCR", "AI 翻译"],
+    repo: "https://github.com/WrYb118/roast-studio",
+    files: [
+      { label: "在线体验", url: "https://wryb118.github.io/roast-studio/" },
+      { label: "下载 Windows 版", url: "https://github.com/WrYb118/roast-studio/releases/latest" },
+    ],
+  },
+  {
     id: "log-004",
     course: "web",
     title: "KOKO-1",
