@@ -61,9 +61,9 @@ const ASSIGNMENTS = [
   {
     id: "log-005",
     course: "ai",
-    title: "汉化工坊 · AI 字幕自动化",
+    title: "大作业：ai翻译",
     date: "2026-12-29",
-    summary: "外文视频变中文字幕：OCR / Whisper 识别 → LLM 翻译审校 → 按说话节奏对轴 → 导出 SRT / VTT / ASS。",
+    summary: "汉化工坊————AI自动化外语视频汉化工具",
     tags: ["FastAPI", "Whisper", "OCR", "AI 翻译"],
     repo: "https://github.com/WrYb118/roast-studio",
     files: [
