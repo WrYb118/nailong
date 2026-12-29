@@ -142,7 +142,7 @@
     });
     if (a.repo) {
       actions.push(
-        '<a class="btn" href="' + esc(a.repo) + '" target="_blank" rel="noopener">' + codeIcon + "源码</a>"
+        '<a class="btn" href="' + esc(a.repo) + '" target="_blank" rel="noopener">' + codeIcon + "项目仓库</a>"
       );
     }
     if (!actions.length) actions.push('<span class="no-file">暂无附件</span>');

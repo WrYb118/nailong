@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉化工坊 · Subtitle Studio</title>
+<meta name="description" content="本地优先的 AI 字幕工作台：粘贴视频链接或导入本地视频，自动完成原文识别、翻译、审校、对轴与导出。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232C4A7C'/%3E%3Cpath d='M10 9h12v2.4H12.6v3.2H20V17h-7.4v3.4H22V23H10z' fill='%23FAF8F4'/%3E%3C/svg%3E">
+
+<script>
+  (function () {
+    document.documentElement.setAttribute("data-theme", "light");
+    document.documentElement.style.colorScheme = "light";
+  })();
+</script>
+
+<link rel="stylesheet" href="assets/css/style.css">
+
+<style>
+  .doc-head { padding-top: 66px; padding-bottom: 34px; }
+  .doc-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(30px, 4.4vw, 44px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -.015em;
+  }
+  .doc-lede {
+    margin: 18px 0 0;
+    max-width: 42em;
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--ink-soft);
+  }
+  .doc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .04em;
+    color: var(--ink-soft);
+  }
+
+  .doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .pbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 17px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface);
+    font-size: 13.5px;
+    color: var(--ink);
+    transition: all .18s ease;
+  }
+  .pbtn:hover { border-color: var(--ink-faint); background: var(--surface-2); }
+  .pbtn--primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .pbtn--primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+  .pbtn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+  .sec { margin-top: 54px; }
+  .sec__title {
+    margin: 0 0 18px;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .sec__note { margin: 16px 0 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-faint); }
+
+  .shot { margin: 0; }
+  .shot img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    background: var(--surface);
+  }
+  .shot figcaption { margin-top: 10px; font-size: 12px; color: var(--ink-faint); }
+
+  .chain {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chain__item {
+    padding: 12px 13px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .chain__no {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .14em;
+    color: var(--accent);
+  }
+  .chain__name {
+    display: block;
+    margin-top: 5px;
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .chain__sub {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--ink-faint);
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .card {
+    padding: 16px 17px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .card__title {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .card__text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  .card__text code {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--accent-wash);
+    color: var(--ink-soft);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 16px;
+  }
+  .fact {
+    padding: 14px 15px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .fact__label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--ink-faint);
+  }
+  .fact__value {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .fact__value--ok { color: #2F6B57; }
+
+  .meta-line {
+    margin: 0 0 16px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.9;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 720px) {
+    .doc-head { padding-top: 40px; }
+    .grid2 { grid-template-columns: minmax(0, 1fr); }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="index.html"><span class="brand__mark" aria-hidden="true"></span>王睿毅</a>
+    <div class="topbar__actions">
+      <nav class="topnav" aria-label="站内导航">
+        <a href="index.html">记录</a>
+        <a href="mlp.html">MLP 实验台</a>
+        <a href="https://github.com/WrYb118" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到夜间模式" title="切换到夜间模式">
+        <span class="theme-toggle__icon" aria-hidden="true">
+          <svg class="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.7A8.6 8.6 0 0 1 9.3 3.6a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.2M12 19.1v2.2M2.7 12h2.2M19.1 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+        </span>
+        <span class="theme-toggle__text">夜间</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="doc-head wrap">
+    <p class="eyebrow">2026-12-29 · AI 工具</p>
+    <h1 class="doc-title">汉化工坊 · Subtitle Studio</h1>
+    <p class="doc-lede">
+      本地优先的 AI 字幕工作台。粘贴视频链接或拖入本地视频，自动完成原文识别、翻译、审校、对轴和断行，最后导出可直接上传的字幕，或者把字幕直接烧进视频。
+    </p>
+    <div class="doc-meta">
+      <span class="tag">v0.1.10</span>
+      <span class="tag">Windows x64 便携版</span>
+      <span class="tag">FastAPI · 原生前端</span>
+      <span class="tag">本地运行</span>
+    </div>
+    <div class="doc-actions">
+      <a class="pbtn pbtn--primary" href="https://wryb118.github.io/roast-studio/" target="_blank" rel="noopener">在线体验</a>
+      <a class="pbtn" href="https://github.com/WrYb118/roast-studio/releases/latest" target="_blank" rel="noopener">下载 Windows 版</a>
+      <a class="pbtn" href="https://github.com/WrYb118/roast-studio" target="_blank" rel="noopener">项目仓库</a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <figure class="shot">
+      <img src="files/roast/workbench.jpg" alt="汉化工坊工作台首屏" loading="lazy">
+      <figcaption>工作台首屏：左边新建任务与七阶段流水线，右边是结果与预览。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec wrap">
+    <h2 class="sec__title">七步流水线</h2>
+    <ol class="chain">
+      <li class="chain__item">
+        <span class="chain__no">01</span>
+        <span class="chain__name">获取原文</span>
+        <span class="chain__sub">画面 OCR / Whisper / 平台字幕</span>
+      </li>
+      <li class="chain__item">
+        <span class="chain__no">02</span>
+        <span class="chain__name">理解内容</span>
+        <span class="chain__sub">视频类型 · 风格档案 · 术语</span>
+      </li>
+      <li class="chain__item">
+        <span class="chain__no">03</span>
+        <span class="chain__name">AI 翻译</span>
+        <span class="chain__sub">分块翻译 · 术语一致</span>
+      </li>
+      <li class="chain__item">
+        <span class="chain__no">04</span>
+        <span class="chain__name">诊断修复</span>
+        <span class="chain__sub">MQM 诊断 → 定向修复</span>
+      </li>
+      <li class="chain__item">
+        <span class="chain__no">05</span>
+        <span class="chain__name">中文润色</span>
+        <span class="chain__sub">去掉生硬翻译腔</span>
+      </li>
+      <li class="chain__item">
+        <span class="chain__no">06</span>
+        <span class="chain__name">对轴断行</span>
+        <span class="chain__sub">按说话节奏分配时间</span>
+      </li>
+      <li class="chain__item">
+        <span class="chain__no">07</span>
+        <span class="chain__name">质检导出</span>
+        <span class="chain__sub">SRT / VTT / ASS / 烧录</span>
+      </li>
+    </ol>
+    <p class="sec__note">演示模式用的是内置样片；真实任务会调用你自己填的模型 API，全程在本地跑，不会把视频传到第三方。</p>
+    <figure class="shot" style="margin-top:18px">
+      <img src="files/roast/running.jpg" alt="模拟运行中的七阶段进度与实时日志" loading="lazy">
+      <figcaption>运行中：左边七个阶段依次推进，右边是实时日志。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec wrap">
+    <h2 class="sec__title">几个关键设计</h2>
+    <div class="grid2">
+      <article class="card">
+        <h3 class="card__title">原文从哪来</h3>
+        <p class="card__text">
+          非快速模式下的优先级：画面字幕 OCR → 本地 Whisper → 云端 ASR → 平台人工字幕 → 平台自动字幕。OCR 不会一上来就整段扫，先抽 12 帧看看有没有稳定的字幕带，画面里零散的网页文字、标题和水印不会被当成字幕。
+        </p>
+      </article>
+      <article class="card">
+        <h3 class="card__title">字幕跟着说话节奏</h3>
+        <p class="card__text">
+          Whisper 直接返回词级时间戳，按句末标点和停顿切分句子。长句翻成多条字幕时，按原声词的真实时间边界分配，不按中文字数均分；每条字幕结尾多留 0.18 秒，谢幕不早退。
+        </p>
+      </article>
+      <article class="card">
+        <h3 class="card__title">翻译要像中文</h3>
+        <p class="card__text">
+          严肃内容会按中文母语者常见说法重组，减少逐字硬译和翻译腔；同时保留“催化剂”“分水岭”“多米诺骨牌”这类大家已经熟悉的表达。审校按事实、术语和逻辑验收，不要求逐词对应。
+        </p>
+      </article>
+      <article class="card">
+        <h3 class="card__title">结果看得见，也改得动</h3>
+        <p class="card__text">
+          双语脚本、每条字幕的时间轴、术语表、诊断修复记录、质量检查都能在页面里查看；可以手动改译文和字幕样式，导出 SRT / 双语 SRT / VTT / ASS / 双语 ASS，或者把当前样式烧录成带字幕的视频。
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec wrap">
+    <h2 class="sec__title">实际跑一遍</h2>
+    <p class="meta-line">
+      演示视频：The Year the 2000s Ended — NationSquid · YouTube<br>
+      处理范围：前 2 分钟（120 秒） · 本地任务 ac39ff3999 · 本地 Whisper 词级识别
+    </p>
+    <div class="facts">
+      <div class="fact">
+        <span class="fact__label">翻译单元</span>
+        <span class="fact__value">32</span>
+      </div>
+      <div class="fact">
+        <span class="fact__label">输出字幕</span>
+        <span class="fact__value">41</span>
+      </div>
+      <div class="fact">
+        <span class="fact__label">术语</span>
+        <span class="fact__value">14</span>
+      </div>
+      <div class="fact">
+        <span class="fact__label">质量检查</span>
+        <span class="fact__value fact__value--ok">通过</span>
+      </div>
+    </div>
+    <figure class="shot">
+      <img src="files/roast/result.jpg" alt="实际运行结果：标题、统计与前 2 分钟预览" loading="lazy">
+      <figcaption>结果页：任务统计、真实结果标识和前 2 分钟预览。</figcaption>
+    </figure>
+    <figure class="shot" style="margin-top:18px">
+      <img src="files/roast/script.jpg" alt="双语脚本、术语表与质量检查" loading="lazy">
+      <figcaption>双语脚本：每条字幕的起止时间、原文与译文；右侧是术语、质量检查和诊断记录。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec wrap">
+    <h2 class="sec__title">下载与运行</h2>
+    <div class="grid2">
+      <article class="card">
+        <h3 class="card__title">Windows 便携版</h3>
+        <p class="card__text">
+          解压后双击 <code>汉化工坊.exe</code> 即可，不用装 Python。安装包内置 Python、FFmpeg、Node.js 和 OCR 模型；本地语音识别模型约 460 MB，首次使用时自动下载。
+        </p>
+      </article>
+      <article class="card">
+        <h3 class="card__title">从源码运行</h3>
+        <p class="card__text">
+          <code>python -m pip install -r requirements.txt</code><br>
+          <code>python app.py</code><br>
+          然后打开 <code>http://127.0.0.1:8765</code>。
+        </p>
+      </article>
+    </div>
+    <div class="doc-actions">
+      <a class="pbtn pbtn--primary" href="https://wryb118.github.io/roast-studio/" target="_blank" rel="noopener">在线体验</a>
+      <a class="pbtn" href="https://github.com/WrYb118/roast-studio/releases/latest" target="_blank" rel="noopener">下载 Windows 版</a>
+      <a class="pbtn" href="https://github.com/WrYb118/roast-studio" target="_blank" rel="noopener">项目仓库</a>
+    </div>
+    <p class="sec__note">在线体验版是纯静态页面，不需要后端或 API Key，展示的是真实运行结果。</p>
+  </section>
+
+</main>
+
+<footer class="footer wrap">
+  <p class="footer__left">© 2026 王睿毅</p>
+  <p class="footer__right">汉化工坊 v0.1.10 · 演示结果为本地实际运行</p>
+</footer>
+
+<script src="assets/js/theme.js"></script>
+</body>
+</html>

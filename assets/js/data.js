@@ -67,6 +67,7 @@ const ASSIGNMENTS = [
     tags: ["FastAPI", "Whisper", "OCR", "AI 翻译"],
     repo: "https://github.com/WrYb118/roast-studio",
     files: [
+      { label: "项目详情", url: "roast.html" },
       { label: "在线体验", url: "https://wryb118.github.io/roast-studio/" },
       { label: "下载 Windows 版", url: "https://github.com/WrYb118/roast-studio/releases/latest" },
     ],
