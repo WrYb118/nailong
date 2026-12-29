@@ -63,7 +63,7 @@ const ASSIGNMENTS = [
     course: "ai",
     title: "大作业：ai翻译",
     date: "2026-12-29",
-    summary: "汉化工坊————AI自动化外语视频汉化工具",
+    summary: "汉化工坊——AI自动化外语视频汉化工具",
     tags: ["FastAPI", "Whisper", "OCR", "AI 翻译"],
     repo: "https://github.com/WrYb118/roast-studio",
     files: [
